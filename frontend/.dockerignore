@@ -1,0 +1,11 @@
+.venv/
+node_modules/
+.next/
+dist/
+.git/
+.env
+.env.*
+db.sqlite3
+media/
+staticfiles/
+__pycache__/
