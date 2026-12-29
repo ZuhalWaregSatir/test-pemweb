@@ -321,5 +321,5 @@ class WebsiteAPITestCase(APITestCase):
         self.assertGreaterEqual(Pengurus.objects.count(), 5)
         self.assertGreaterEqual(Layanan.objects.count(), 6)
         self.assertGreaterEqual(Berita.objects.terbit().count(), 9)
-        self.assertGreaterEqual(Agenda.objects.count(), 8)
+        self.assertGreaterEqual(Agenda.objects.count(), 11)
         self.assertGreaterEqual(TautanTerkait.objects.count(), 4)
