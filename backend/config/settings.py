@@ -145,11 +145,17 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-MEDIA_URL = "/media/"
-MEDIA_ROOT = Path("/tmp/media") if (IS_VERCEL and not os.environ.get("AWS_STORAGE_BUCKET_NAME", "").strip()) else (BASE_DIR / "media")
-
 AWS_STORAGE_BUCKET_NAME = os.environ.get("AWS_STORAGE_BUCKET_NAME", "").strip()
+BLOB_READ_WRITE_TOKEN = os.environ.get("BLOB_READ_WRITE_TOKEN", "").strip()
 USE_S3_MEDIA = bool(AWS_STORAGE_BUCKET_NAME)
+USE_VERCEL_BLOB = bool(BLOB_READ_WRITE_TOKEN) and not USE_S3_MEDIA
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = (
+    Path("/tmp/media")
+    if (IS_VERCEL and not USE_S3_MEDIA and not USE_VERCEL_BLOB)
+    else (BASE_DIR / "media")
+)
 
 if USE_S3_MEDIA:
     AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID", "").strip()
@@ -170,6 +176,18 @@ if USE_S3_MEDIA:
                 "location": "media",
                 "file_overwrite": False,
                 "addressing_style": AWS_S3_ADDRESSING_STYLE,
+            },
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        },
+    }
+elif USE_VERCEL_BLOB:
+    STORAGES = {
+        "default": {
+            "BACKEND": "website.storage.VercelBlobStorage",
+            "OPTIONS": {
+                "location": "media",
             },
         },
         "staticfiles": {
