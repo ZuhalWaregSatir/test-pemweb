@@ -12,7 +12,7 @@ urlpatterns = [
 ]
 
 # Sajikan media lokal saat tidak memakai object storage (dev laptop dan volume Docker)
-if not settings.USE_S3_MEDIA:
+if not settings.USE_S3_MEDIA and not settings.USE_VERCEL_BLOB:
     urlpatterns += [
         re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
     ]
