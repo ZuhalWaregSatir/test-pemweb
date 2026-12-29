@@ -8,8 +8,8 @@ Proyek Tugas 2 Mata Kuliah **Pemrograman Web berbasis Framework (TIF1336)**. Web
 
 | Nama Mahasiswa | NIM | Kelas | Kontribusi |
 |---|---|---|---|
-| *(Isi nama anggota 1)* | *(Isi NIM 1)* | *(Isi kelas)* | Backend DRF, frontend, Docker, deployment |
-| *(Isi nama anggota 2 jika berdua)* | *(Isi NIM 2)* | *(Isi kelas)* | *(Isi bagian kontribusi)* |
+| Zuhaily Rizqi A | L200240009 | TIF1336 | Backend Django + DRF, frontend Vite + React, Docker, deployment Vercel, konfigurasi domain & DNS |
+| Syahreno BW | L200240069 | TIF1336 | Pengumpulan dan verifikasi data riil RS PKU Solo, pengujian fitur, dokumentasi, video demo & presentasi |
 
 ## Objek PRM/AUM yang Dipilih
 
@@ -45,10 +45,10 @@ Proyek Tugas 2 Mata Kuliah **Pemrograman Web berbasis Framework (TIF1336)**. Web
 
 ```mermaid
 flowchart LR
-    B["Browser Pengunjung / Pengurus"] --> FE["Frontend Vite + React (Vercel / Domain Pribadi)"]
-    FE -->|HTTPS JSON + JWT Bearer| API["Backend Django + DRF (Render / Railway / Cloud Run)"]
-    API --> DB["PostgreSQL (Neon / Supabase)"]
-    API --> S3["Object Storage S3 (Supabase Storage / Cloudflare R2)"]
+    B["Browser Pengunjung / Pengurus"] --> FE["Frontend Vite + React (Vercel · https://profilpkusolo.my.id)"]
+    FE -->|HTTPS JSON + JWT Bearer| API["Backend Django + DRF (Vercel · https://api.profilpkusolo.my.id)"]
+    API --> DB["PostgreSQL 17 (Supabase · ap-southeast-1)"]
+    API --> BLOB["Object Storage (Vercel Blob sin1 / S3 compatible)"]
 ```
 
 ## Struktur Repositori
@@ -141,7 +141,7 @@ Database PostgreSQL (`postgres_data`) dan unggahan gambar (`media_data`) disimpa
 ## Konfigurasi Environment Variable
 
 Seluruh variabel rahasia **tidak** di-commit ke repositori. Rujuk template lengkap pada:
-- [`backend/.env.example`](backend/.env.example): `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, `DATABASE_URL`, serta variabel object storage S3 (`AWS_STORAGE_BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_ENDPOINT_URL`, `AWS_S3_REGION_NAME`, `AWS_S3_CUSTOM_DOMAIN`).
+- [`backend/.env.example`](backend/.env.example): `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`, `DATABASE_URL`, serta variabel object storage permanen (`BLOB_READ_WRITE_TOKEN` untuk Vercel Blob atau `AWS_STORAGE_BUCKET_NAME`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_ENDPOINT_URL`, `AWS_S3_REGION_NAME`, `AWS_S3_CUSTOM_DOMAIN` untuk S3).
 - [`frontend/.env.example`](frontend/.env.example): `VITE_API_URL`.
 
 ## Autentikasi & Penyimpanan Token
@@ -154,23 +154,23 @@ Seluruh variabel rahasia **tidak** di-commit ke repositori. Rujuk template lengk
 
 ## Deployment, Platform & Domain Produksi
 
-*(Lengkapi bagian tabel di bawah setelah mendaftarkan domain pribadi dan menyelesaikan deployment)*
-
-- **Frontend:** *(isi URL produksi, mis. `https://pku-solo.domainanda.my.id`)* di **Vercel** (dukungan SPA Vite melalui `vercel.json` dan HTTPS otomatis).
-- **Backend API:** *(isi URL produksi, mis. `https://api.pku-solo.domainanda.my.id`)* di **Render / Railway / Cloud Run** (mendukung `backend/Dockerfile` dengan Gunicorn + WhiteNoise).
-- **Swagger UI:** *(isi URL produksi, mis. `https://api.pku-solo.domainanda.my.id/api/docs/`)*
-- **Database:** **Neon / Supabase PostgreSQL** (terpisah dari container API agar data persisten saat redeploy).
-- **Media Storage:** **Supabase Storage (S3) / Cloudflare R2** (menggunakan `django-storages[s3]` agar gambar unggahan berita tetap ada setelah redeploy).
+- **Frontend:** https://profilpkusolo.my.id — di-host di **Vercel** (*project* `pku-solo-web`, root `frontend/`). **Alasan:** mendukung SPA Vite + TypeScript secara bawaan melalui `vercel.json` rewrite, build otomatis saat push ke GitHub, CDN global, dan HTTPS otomatis.
+- **Backend API:** https://api.profilpkusolo.my.id/api/ — di-host di **Vercel** (*project* `pku-solo-api`, root `backend/`). **Alasan:** integrasi monorepo langsung dengan GitHub tanpa cold-sleep panjang, sertifikat HTTPS otomatis pada subdomain `api.profilpkusolo.my.id`, dan dukungan WhiteNoise untuk Django Admin.
+- **Swagger UI:** https://api.profilpkusolo.my.id/api/docs/
+- **Panel Admin Django:** https://api.profilpkusolo.my.id/admin/
+- **Database Produksi:** **Supabase PostgreSQL 17** (region `ap-southeast-1` Singapore). **Alasan:** database PostgreSQL terkelola dengan latensi rendah dari Indonesia, terpisah dari serverless API sehingga data tetap persisten saat redeploy, dan menyediakan dashboard SQL/Table Editor untuk memantau pesan kontak dan berita.
+- **Media Storage Permanen:** **Vercel Blob** (store `pku-solo-media`, region `sin1` Singapore, akses publik) melalui `website.storage.VercelBlobStorage` — mendukung pula fallback object storage S3 (`django-storages[s3]` untuk Supabase Storage / Cloudflare R2). **Alasan:** gambar unggahan berita dari dashboard `/kelola` tersimpan permanen di object storage CDN dan tidak hilang setelah redeploy.
 
 ### Informasi Domain & Record DNS
 
-- **Registrar:** *(isi registrar resmi PANDI tempat domain didaftarkan)*
-- **Domain Pribadi:** *(isi domain Anda, mis. `namamu.my.id`)*
+- **Registrar:** IDCloudHost (PT Cloud Hosting Indonesia)
+- **Domain:** `profilpkusolo.my.id` (aktif 29 Desember 2026 s.d. 29 Desember 2027)
+- **Nameserver (DNSCloud.ID):** `mega.ns.dnscloud.id`, `nadia.ns.dnscloud.id`
 
-| Tipe | Nama / Host | Nilai / Target | Keterangan |
-|---|---|---|---|
-| `CNAME` | `pku-solo` | `cname.vercel-dns.com` | Subdomain frontend di Vercel |
-| `CNAME` | `api.pku-solo` | *(target hostname backend Render/Railway)* | Subdomain API backend (opsional/bonus) |
+| Tipe | Nama / Host | Nilai / Target | TTL | Proxy | Keterangan |
+|---|---|---|---|---|---|
+| `A` | `@` | `216.198.79.1` | 15 mnt | DNS saja (OFF) | Frontend Vite + React di Vercel (`profilpkusolo.my.id`) |
+| `CNAME` | `api` | `324a4dac19ab466e.vercel-dns-017.com` | 1 jam | DNS saja (OFF) | Subdomain Backend API Django + DRF di Vercel (`api.profilpkusolo.my.id`) |
 
 ## Akun Demo Pengurus
 
