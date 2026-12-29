@@ -321,5 +321,43 @@ class WebsiteAPITestCase(APITestCase):
         self.assertGreaterEqual(Pengurus.objects.count(), 5)
         self.assertGreaterEqual(Layanan.objects.count(), 6)
         self.assertGreaterEqual(Berita.objects.terbit().count(), 9)
-        self.assertGreaterEqual(Agenda.objects.count(), 8)
+        self.assertGreaterEqual(Agenda.objects.count(), 11)
         self.assertGreaterEqual(TautanTerkait.objects.count(), 4)
+
+
+class VercelBlobStorageTestCase(APITestCase):
+    def test_vercel_blob_storage_upload_url_dan_delete(self):
+        import json
+        from unittest.mock import MagicMock, patch
+
+        from website.storage import VercelBlobStorage
+
+        storage = VercelBlobStorage(
+            token="vercel_blob_rw_TestStore123456_secretTokenValue",
+            location="media",
+        )
+        fake_response = MagicMock()
+        fake_response.read.return_value = json.dumps(
+            {
+                "pathname": "media/profil/hero.png",
+                "url": "https://teststore123456.public.blob.vercel-storage.com/media/profil/hero.png",
+            }
+        ).encode("utf-8")
+        fake_response.__enter__.return_value = fake_response
+        fake_response.__exit__.return_value = False
+
+        with patch("website.storage.urllib.request.urlopen", return_value=fake_response) as mock_open:
+            saved_name = storage._save("profil/hero.png", build_test_image("hero.png"))
+            self.assertEqual(saved_name, "media/profil/hero.png")
+            self.assertEqual(
+                storage.url(saved_name),
+                "https://teststore123456.public.blob.vercel-storage.com/media/profil/hero.png",
+            )
+            req = mock_open.call_args[0][0]
+            self.assertEqual(req.get_method(), "PUT")
+            self.assertEqual(req.get_header("X-vercel-blob-access"), "public")
+
+            storage.delete(saved_name)
+            del_req = mock_open.call_args[0][0]
+            self.assertEqual(del_req.get_method(), "POST")
+            self.assertTrue(del_req.full_url.endswith("/delete"))

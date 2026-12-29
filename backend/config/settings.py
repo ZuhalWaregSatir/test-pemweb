@@ -107,15 +107,20 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 IS_VERCEL = bool(os.environ.get("VERCEL"))
 
-DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+DATABASE_URL = (
+    os.environ.get("DATABASE_URL", "").strip()
+    or os.environ.get("POSTGRES_URL", "").strip()
+)
 if DATABASE_URL:
-    DATABASES = {
-        "default": dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=600,
-            ssl_require=env_bool("DATABASE_SSL_REQUIRE", default=False),
-        )
-    }
+    db_config = dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=0 if IS_VERCEL else 600,
+        ssl_require=env_bool("DATABASE_SSL_REQUIRE", default=False),
+    )
+    if str(db_config.get("PORT", "")) == "6543":
+        db_config["DISABLE_SERVER_SIDE_CURSORS"] = True
+        db_config.setdefault("OPTIONS", {})["prepare_threshold"] = None
+    DATABASES = {"default": db_config}
 else:
     sqlite_path = Path("/tmp/db.sqlite3") if IS_VERCEL else (BASE_DIR / "db.sqlite3")
     DATABASES = {
@@ -140,11 +145,17 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-MEDIA_URL = "/media/"
-MEDIA_ROOT = Path("/tmp/media") if (IS_VERCEL and not os.environ.get("AWS_STORAGE_BUCKET_NAME", "").strip()) else (BASE_DIR / "media")
-
 AWS_STORAGE_BUCKET_NAME = os.environ.get("AWS_STORAGE_BUCKET_NAME", "").strip()
+BLOB_READ_WRITE_TOKEN = os.environ.get("BLOB_READ_WRITE_TOKEN", "").strip()
 USE_S3_MEDIA = bool(AWS_STORAGE_BUCKET_NAME)
+USE_VERCEL_BLOB = bool(BLOB_READ_WRITE_TOKEN) and not USE_S3_MEDIA
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = (
+    Path("/tmp/media")
+    if (IS_VERCEL and not USE_S3_MEDIA and not USE_VERCEL_BLOB)
+    else (BASE_DIR / "media")
+)
 
 if USE_S3_MEDIA:
     AWS_ACCESS_KEY_ID = os.environ.get("AWS_ACCESS_KEY_ID", "").strip()
@@ -156,6 +167,7 @@ if USE_S3_MEDIA:
     AWS_QUERYSTRING_AUTH = False
     AWS_S3_FILE_OVERWRITE = False
     AWS_S3_SIGNATURE_VERSION = "s3v4"
+    AWS_S3_ADDRESSING_STYLE = "path" if AWS_S3_ENDPOINT_URL else "auto"
 
     STORAGES = {
         "default": {
@@ -163,6 +175,19 @@ if USE_S3_MEDIA:
             "OPTIONS": {
                 "location": "media",
                 "file_overwrite": False,
+                "addressing_style": AWS_S3_ADDRESSING_STYLE,
+            },
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+        },
+    }
+elif USE_VERCEL_BLOB:
+    STORAGES = {
+        "default": {
+            "BACKEND": "website.storage.VercelBlobStorage",
+            "OPTIONS": {
+                "location": "media",
             },
         },
         "staticfiles": {

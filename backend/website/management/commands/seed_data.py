@@ -531,6 +531,36 @@ class Command(BaseCommand):
         # Agenda (terpisah akan datang dan sudah terlaksana)
         agenda_data = [
             {
+                "nama_kegiatan": "Penyesuaian Jadwal Pelayanan Poli Rehabilitasi Medik",
+                "waktu_mulai": datetime(2026, 12, 30, 8, 0, tzinfo=WIB),
+                "tempat": "Poliklinik Rehabilitasi Medik RS PKU Muhammadiyah Surakarta",
+                "keterangan": (
+                    "Informasi resmi libur pelayanan Poli Rehabilitasi Medik (dr. Annisa "
+                    "Susilowati, Sp.K.F.R) pada 30 Desember 2026 s.d. 5 Januari 2027 sesuai "
+                    "pengumuman jadwal di rspkusolo.com. Layanan IGD tetap beroperasi 24 jam."
+                ),
+            },
+            {
+                "nama_kegiatan": "Penyesuaian Jadwal Poliklinik Spesialis THT Akhir dan Awal Tahun",
+                "waktu_mulai": datetime(2026, 12, 31, 8, 0, tzinfo=WIB),
+                "tempat": "Poliklinik THT RS PKU Muhammadiyah Surakarta",
+                "keterangan": (
+                    "Informasi resmi libur sebagian pelayanan Poliklinik Spesialis THT pada "
+                    "31 Desember 2026 s.d. 4 Januari 2027. Pasien dianjurkan memeriksa jadwal "
+                    "dokter di rspkusolo.com atau menghubungi (0271) 714578 sebelum berkunjung."
+                ),
+            },
+            {
+                "nama_kegiatan": "Penyesuaian Jadwal Poliklinik Saraf (Neurologi) Januari 2027",
+                "waktu_mulai": datetime(2027, 1, 11, 8, 0, tzinfo=WIB),
+                "tempat": "Poliklinik Saraf RS PKU Muhammadiyah Surakarta",
+                "keterangan": (
+                    "Informasi resmi libur sebagian pelayanan Poliklinik Saraf (Neurologi) "
+                    "pada 11 s.d. 16 Januari 2027 dan 22 s.d. 23 Januari 2027. Peserta BPJS "
+                    "dapat memantau jadwal pendaftaran melalui aplikasi Mobile JKN."
+                ),
+            },
+            {
                 "nama_kegiatan": "Penyesuaian Jadwal Pelayanan Poliklinik Reguler Anak",
                 "waktu_mulai": datetime(2026, 12, 18, 8, 0, tzinfo=WIB),
                 "tempat": "Poliklinik Anak RS PKU Muhammadiyah Surakarta",
