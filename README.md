@@ -36,6 +36,7 @@ Proyek Tugas 2 Mata Kuliah **Pemrograman Web berbasis Framework (TIF1336)**. Web
 | Berita Loyalty and Harmony Awards 2025 (Milad ke-98, November 2025) | https://rspkusolo.com/ & https://rri.co.id/ | 15 Desember 2026 |
 | Berita Sertifikat Bintang 5 Transformasi Digital BPJS Kesehatan (21 Januari 2025) | https://rspkusolo.com/ & https://tribunnews.com/ | 15 Desember 2026 |
 | Agenda penyesuaian jadwal Poliklinik Anak & Poliklinik Eksekutif Anak (18-19 Desember 2026) | https://rspkusolo.com/ | 15 Desember 2026 |
+| Agenda penyesuaian jadwal Poliklinik Rehabilitasi Medik, THT, dan Saraf (30 Desember 2026 s.d. Januari 2027) | https://rspkusolo.com/ | 29 Desember 2026 |
 | Logo Muhammadiyah (`Muhammadiyah.svg`) | https://commons.wikimedia.org/wiki/File:Muhammadiyah.svg (K. H. Siradj Dahlan, vektor oleh Hibensis, lisensi CC BY-SA 4.0) | 15 Desember 2026 |
 
 **Kode yang dipakai ulang dari Tugas 1:** Tidak ada. Seluruh kode backend dan frontend dibangun baru pada repositori ini.
