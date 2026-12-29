@@ -12,6 +12,7 @@ WORKDIR /app
 # Instal dependensi Python secara terpisah agar cache layer Docker optimal
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
+ENV UV_NO_SYNC=1
 
 # Salin kode aplikasi
 COPY . .
